@@ -77,7 +77,7 @@ public class Book implements Serializable {
         }
         availableCopies--;
     }
-    public void reuturnCopy() {
+    public void returnCopy() {
         if (availableCopies >= totalCopies) {
             throw new IllegalStateException("All copies are already available");
         }

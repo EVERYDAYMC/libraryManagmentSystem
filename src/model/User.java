@@ -21,6 +21,15 @@ public class User implements Serializable {
 
     }
 
+    public User(String username, String fullName, String email, String phone, String passwordHash, Role role) {
+        this.username = username;
+        this.fullName = fullName;
+        this.email = email;
+        this.phone = phone;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
+
     public User(String id, String username, String fullName, String email, String phone, String passwordHash, boolean blocked, LocalDate lastLogin, Role role) {
         this.id = id;
         this.username = username;
