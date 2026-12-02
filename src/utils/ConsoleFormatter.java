@@ -5,13 +5,13 @@ public class ConsoleFormatter {
 
     }
 
-    public void header(String title) {
+    public static void header(String title) {
         System.out.println();
         System.out.println("==========");
         System.out.println("  " + title);
         System.out.println("==========");
     }
-    public String clip(String value, int max) {
+    public static String clip(String value, int max) {
         if (value == null){
             return "";
         }
