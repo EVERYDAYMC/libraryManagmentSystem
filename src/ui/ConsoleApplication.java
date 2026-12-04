@@ -96,7 +96,7 @@ public class ConsoleApplication {
             System.out.println("15. Loan Records");
             System.out.println("16. User Loan history");
             System.out.println("17. Dashboard");
-            System.out.println("18. Changer password");
+            System.out.println("18. Change password");
             System.out.println("0. Log out");
 
             int choice = input.readInt("Choose: ", 0, 18);
@@ -115,9 +115,9 @@ public class ConsoleApplication {
                     case 10 -> userService.unblockUser(input.readRequired("Username: "));
                     case 11 -> deleteUser();
                     case 12 -> showUserProfile();
-//                    case 13 -> borrowBook(currentUser, true);
-//                    case 14 -> returnBook(currentUser, true);
-//                    case 15 -> listLoans();
+                    case 13 -> borrowBook(currentUser, true);
+                    case 14 -> returnBook(currentUser, true);
+                    case 15 -> listLoans();
                     case 16 -> userLoanHistory();
                     case 17 -> dashboard();
                     case 18 -> changePassword(currentUser);
@@ -137,31 +137,150 @@ public class ConsoleApplication {
     }
 
     private void showUserProfile() {
-
+        String username = input.readRequired("Username: ");
+        showProfile(userService.getUser(username));
     }
 
-    private void changePassword(User currentUser) {
+    private void changePassword(User user) {
+    String current = input.readRequired("Current password: ");
+    String next = input.readRequired("New password");
 
+    authService.changePassword(user, current , next);
+
+        System.out.println("Password changed.");
     }
 
     private void dashboard() {
+    var stats = userService.getDashboardStats();
 
+    ConsoleFormatter.header("LIBRARY DASHBOARD");
+
+        System.out.println("USERS");
+        System.out.println("Total users: " + stats.getTotalUsers());
+        System.out.println("Active loans: " + stats.getActiveUsers());
+        System.out.println("Blocked users: " + stats.getBlockedUsers());
+        System.out.println("Adminastrators: " + stats.getAdminUsers());
+
+        System.out.println("\nLoans");
+        System.out.println("Total loans: " + stats.getTotalLoans());
+        System.out.println("Active loans: " + stats.getActiveLoans());
+        System.out.println("Returned loans: " + stats.getReturnedLoans());
+        System.out.println("Overdue loans: " + stats.getOverdueLoans());
+
+        System.out.println("\nBOOKS");
+        System.out.println("Book titles: " + stats.getTotalBookTitles());
+        System.out.println("Total copies: " + stats.getAvailableCopies());
+        System.out.println("Available copies " + stats.getAvailableCopies());
+        System.out.println("Borrowed copies " + stats.getBorrowedCopies());
+        System.out.printf("Collection usage: %.1f%%%n",
+                stats.getCollectionUsagePercent());
+    }
+
+    private void listLoans() {
+        ConsoleFormatter.header("LOAN RECORDS");
+
+        loanService.getAllLoans().forEach(loan -> System.out.printf("%-8s %-15s %-15s %-12s %-12s %-12s%n",
+                loan.getId(),
+                loan.getUsername(),
+                loan.getIsbn(),
+                loan.getBorrowDate(),
+                loan.getDueDate(),
+                loan.getReturnDate(),
+                loan.getReturnDate() == null
+                            ? "ACTIVE"
+                            : loan.getReturnDate()
+              )
+        );
     }
 
     private void userLoanHistory() {
+    String username = input.readRequired("Username: ");
+
+    loanService.getLoansForUser(username)
+            .forEach(this::printLoan);
+    }
+
+    private void printLoan(Loan loan) {
+        System.out.println("----------");
+        System.out.println("Loan ID: " + loan.getId());
+        System.out.println("ISBN: " + loan.getIsbn());
+        System.out.println("Borrowed: " + loan.getBorrowDate());
+        System.out.println("Due: " + loan.getDueDate());
+        System.out.println("Returned: " + (loan.getReturnDate() == null ? "Not returned" : loan.getReturnDate()));
+        System.out.println("Overdue: " + loan.getOverdueDays() + " days");
+        System.out.printf("Fine: %.2f%n", loan.calculateFine());
 
     }
 
     private void deleteUser() {
+     String username = input.readRequired("Username: ");
 
+     if (input.confirm("Delete user? (y/n)")) {
+         userService.deleteUser(username);
+         System.out.println("User deleted");
+     }
     }
 
     private void editUser() {
+     String username = input.readRequired("Username: ");
+     User user = userService.getUser(username);
 
+     String name = input.readLine(
+             "Name [" + user.getFullName() + "]: "
+     );
+     String email = input.readLine(
+             "Email [" + user.getEmail() + "]: "
+     );
+     String phone = input.readLine(
+             "Phone [" + user.getPhone() + "]: "
+     );
+
+     if (name.isBlank()) name = user.getFullName();
+     if (email.isBlank()) email = user.getEmail();
+     if (phone.isBlank()) phone = user.getPhone();
+
+     Role role = input.confirm("Change role? (y/n): ") ? readRole() : user.getRole();
+
+     userService.updateUser(
+             username,
+             name,
+             email,
+             phone,
+             role
+     );
+
+     if (input.confirm("Reset password? (y/n): ")) {
+         String password = input.readRequired("New password");
+         userService.resetPassword(username, password);
+     }
+        System.out.println("User updated");
     }
 
     private void listUser() {
+        ConsoleFormatter.header("Users");
 
+        System.out.printf(
+                "%-16s %-24s %-28s %-8s %10s %8s %8s%n",
+                "USERNAME",
+                "NAME",
+                "EMAIL",
+                "ROLE",
+                "STATUS",
+                "BORROWED",
+                "RETURNED"
+        );
+
+        userService.getAllUsers().forEach(u ->
+                System.out.printf("%-16s %-24s %-28s %-8s %10s %8d %8d%n",
+                        ConsoleFormatter.clip(u.getUsername(),15),
+                        ConsoleFormatter.clip(u.getFullName(), 23),
+                        ConsoleFormatter.clip(u.getEmail(), 27),
+                        u.getRole(),
+                        u.isBlocked() ? "BLOCKED" : "ACTIVE",
+                        userService.totalBorrowed(u.getUsername()),
+                        userService.totalReturned(u.getUsername())
+
+                ));
     }
 
     private void runUserMenu(User user) {
@@ -182,8 +301,8 @@ public class ConsoleApplication {
                 switch (choice) {
                     case 1 -> listBooks();
                     case 2 -> searchBooks();
-//                    case 3 -> borrowBook(user, false);
-//                    case 4 -> returnBook(user, false);
+                    case 3 -> borrowBook(user, false);
+                    case 4 -> returnBook(user, false);
                     case 5 -> showProfile(user);
                     case 6 -> showUserLoans(user);
                     case 7 -> changePassword(user);
@@ -203,17 +322,79 @@ public class ConsoleApplication {
     }
 
     private void showUserLoans(User user) {
+    ConsoleFormatter.header("MY LOAN HISTORY");
 
+    loanService.getLoansForUser(user.getUsername()).forEach(this::printLoan);
+    }
+
+    private Role readRole() {
+        System.out.println("1.USER");
+        System.out.println("2.ADMIN");
+
+        return input.readInt("Role: ",1,2) == 1 ? Role.USER : Role.ADMIN;
     }
 
     private void addUser() {
+    String username = input.readRequired("Username: ");
+    String name = input.readRequired("Full name: ");
+    String email = input.readRequired("Email: ");
+    String phone = input.readLine("Phone: ");
+    String password = input.readRequired("Password: ");
 
+    Role role = readRole();
+
+    userService.createUser(
+            username,
+            name,
+            email,
+            phone,
+            password,
+            role
+    );
+        System.out.println("User created");
     }
 
     private void showProfile(User user) {
+        ConsoleFormatter.header("PROFILE");
 
+        System.out.println("Username: " + user.getUsername());
+        System.out.println("Name: " + user.getFullName());
+        System.out.println("Email: " + user.getEmail());
+        System.out.println("Phone: " + user.getPhone());
+        System.out.println("Role: " + user.getRole());
+        System.out.println("Status: " + (user.isBlocked() ? "BLOCKED" : "ACTIVE"));
+        System.out.println("Last login: " + user.getLastLogin());
+        System.out.println("Total borrowed: " + userService.totalBorrowed(user.getUsername()));
+        System.out.println("Total returned: " + userService.totalReturned(user.getUsername()));
+        System.out.println("Currently out: " + userService.activeBorrowed(user.getUsername()));
     }
 
+    private void borrowBook(User currentUser, boolean admin) {
+        String username = admin
+                ? input.readRequired("Borrow username:")
+                : currentUser.getUsername();
+
+        String isbn = input.readRequired("Book ISBN: ");
+
+        var loan = loanService.borrowBook(username, isbn);
+
+        System.out.println(
+                "Book borrowed successfully."
+                + " Loan ID: " + loan.getId()
+                + ", due:" + loan.getDueDate()
+        );
+    }
+
+    private void returnBook(User currentUser, boolean admin) {
+        String loanId = input.readRequired("Loan ID: ");
+
+        loanService.returnBook(
+                loanId,
+                currentUser.getUsername(),
+                admin
+        );
+        System.out.println("Book returned successfully");
+    }
     private void addBook() {
         String isbn = input.readRequired("ISBN: ");
         String title = input.readRequired("Title: ");
@@ -285,133 +466,38 @@ public class ConsoleApplication {
         String isbn = input.readRequired("ISBN: ");
         var b = bookService.getBook(isbn);
 
-        if (b == null) {
-            return;
-        }
         System.out.println("Press enter to keep the current value.");
 
         String title = GeneralUtil.getInstance().readLine("Title[" + b.getTitle() + "]");
         String author = GeneralUtil.getInstance().readLine("Author[" + b.getAuthor() + "]");
         String category = GeneralUtil.getInstance().readLine(("Category [" + b.getCategory() + "]"));
 
-        if (!title.isBlank()) {
-            b.setTitle(title);
+        if (title.isBlank()) {
+            title = b.getTitle();
         }
 
-        if (!author.isBlank()) {
-            b.setAuthor(author);
+        if (author.isBlank()) {
+            author = b.getAuthor();
         }
 
-        if (!category.isBlank()) {
-            b.setCategory(category);
+        if (category.isBlank()) {
+            category = b.getCategory();
         }
 
-        int total = GeneralUtil.getInstance().readInt("Total copies [" + b.getTotalCopies() + "]:", b.getTotalCopies() - b.getAvailableCopies(), 100000, true);
+        int copies = input.readInt(
+                "Total copies [" + b.getTotalCopies() + "]: ",0,100000
+        );
 
-        if (total != Integer.MIN_VALUE) {
-            b.setTotalCopies(total);
-
+        if (copies == 0 ){
+            copies = b.getTotalCopies();
         }
+
         bookService.updateBook(
                 isbn,
                 title,
                 author,
                 category,
-                total
+                copies
         );
     }
-
-//    public void listMembers() {
-//        if (LIBRARY.getMember().isEmpty()) {
-//            System.out.println("No members registered");
-//            return;
-//        }
-//        System.out.printf("%-14s %-26s %-30s %-16s%n", "MEMBER ID", "NAME", "EMAIL", "PHONE");
-//        for (User m : LIBRARY.getMember().values()) {
-//            System.out.printf("%-14s %-26s %-30s %-16s%n", m.getId(), GeneralUtil.getInstance().clip(m.getName(), 25), GeneralUtil.getInstance().clip(m.getEmail(), 29), GeneralUtil.getInstance().clip(m.getPhone(), 15));
-//        }
-//    }
-//
-//    public void borrowBook(User currentUser, boolean admin) {
-//        String memberId = GeneralUtil.getInstance().readNonEmpty("Member ID:");
-//        User member = LIBRARY.getMember().get(memberId);
-//
-//        if (member == null) {
-//            System.out.println("Member not found.Register the member to borrow books");
-//            return;
-//        }
-//        Book book = findBook();
-//        if (book == null) {
-//            return;
-//        }
-//        if (book.getAvailableCopies() < 1) {
-//            System.out.println("No available copies");
-//            return;
-//        }
-//        if (LIBRARY.activeLoansFor(memberId, book.getIsbn()) >= 1) {
-//            System.out.println("You have already taken this book");
-//            return;
-//        }
-//        if (LIBRARY.activeLoanCountFor(memberId) >= 5) {
-//            System.out.println("Loan limit reached(Max5)");
-//            return;
-//        }
-//
-//        LIBRARY.setNextLoanNumber(LIBRARY.getNextLoanNumber() + 1);
-//
-//        String loanId = "L" + (LIBRARY.getNextLoanNumber());
-//        LocalDate today = LocalDate.now();
-//        Loan loan = new Loan(loanId, memberId, book.getIsbn(), today, today.plusDays(4));
-//        LIBRARY.getLoans().put(loanId, loan);
-//        book.setAvailableCopies(book.getAvailableCopies() - 1);
-//        saveAndConfirm("Loan creates. Loan ID:" + loanId + ", due date:" + loan.getDueDate());
-//    }
-//
-//    public void returnBook(User currentUser, boolean admin) {
-//        String loanId = GeneralUtil.getInstance().readNonEmpty("Loan ID: ");
-//        Loan loan = LIBRARY.getLoans().get(loanId);
-//
-//        if (loan == null) {
-//            System.out.println("Loan record not foud");
-//            return;
-//        }
-//        if (loan.getReturnDate() != null) {
-//            System.out.println("This loan has already been returned on" + loan.getReturnDate());
-//            return;
-//        }
-//        loan.setReturnDate(LocalDate.now());
-//        Book book = LIBRARY.getBooks().get(loan.getIsbn());
-//        if (book != null) {
-//            book.setAvailableCopies(book.getAvailableCopies() + 1);
-//        }
-//        long overdueDays = Math.max(0, ChronoUnit.DAYS.between(loan.getDueDate(), loan.getReturnDate()));
-//        double fine = overdueDays * 0.50;
-//        System.out.printf("Book returned. Overdue days %d | Indicative fine: %.2f%n", overdueDays, fine);
-//        saveAndConfirm("Return recorded.");
-//    }
-//
-//    public void listLoans() {
-//        if (LIBRARY.getLoans().isEmpty()) {
-//            System.out.println("No loan records");
-//            return;
-//        }
-//        System.out.printf("%-8s %-14s %-16s %-12s %-12s %-12s%n", "LOAN ID", "MEMBER", "ISBN", "BORROWED", "DUE", "RETURNED");
-//        for (Loan l : LIBRARY.getLoans().values()) {
-//            System.out.printf("%-8s %-14s %-16s %-12s %-12s %-12s%n", l.getId(), l.getUsername(), l.getIsbn(), l.getBorrowDate(), l.getDueDate(), l.getReturnDate() == null ? "NO" : l.getReturnDate().toString());
-//        }
-//    }
-//
-//    public void registerMember() {
-//        String id = GeneralUtil.getInstance().readNonEmpty(("Member ID:"));
-//        if (LIBRARY.getMember().containsKey(id)) {
-//            System.out.println("Member ID already exists.");
-//            return;
-//        }
-//        String name = GeneralUtil.getInstance().readNonEmpty("Full name:");
-//        String email = GeneralUtil.getInstance().readNonEmpty("Email:");
-//        String phone = GeneralUtil.getInstance().readNonEmpty("Phone: ");
-//        LIBRARY.getMember().put(id, new User(id, name, email, phone));
-//        saveAndConfirm("Member registered.");
-//    }
-
 }

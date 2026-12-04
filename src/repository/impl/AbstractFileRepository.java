@@ -27,7 +27,7 @@ public abstract class AbstractFileRepository<T,ID> implements Repository<T,ID> {
     }
 
     @Override
-    public List<T> FindAll() {
+    public List<T> findAll() {
         return new ArrayList<>(storage.values());
     }
 
