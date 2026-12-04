@@ -57,7 +57,7 @@ public class ConsoleApplication {
         ConsoleFormatter.header("Login");
 
         String username = input.readRequired("Username: ");
-        String password = input.readRequired("Password");
+        String password = input.readRequired("Password: ");
 
         try {
             User user = authService.login(username, password);
