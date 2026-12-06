@@ -38,9 +38,6 @@ Dashboard
 
 On the first start, if there are no users yet, the app creates an administrator:
 
-- Username: `admin`
-- Password: `Admin123!`
-
 ## Requirements
 
 - JDK 21 or newer. `src/Main.java` uses an instance `main` method
