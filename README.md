@@ -1,77 +1,108 @@
 # Library Management System
 
-A Java console application for a small library. It is meant to let staff manage books and members, and let members borrow and return books. The project is still in progress and is not finished.
+A Java console app for a small library. An administrator manages the catalog and members. A member can browse books, borrow them, and return them. Books, users, and loans are saved on disk.
 
-## Current status
+The app is usable from the console. It has no Maven or Gradle build yet.
 
-The domain layer is in place: books, users, loans, file storage, and services. The console menu in `src/Main.java` is only a sketch. It calls `LibraryService` and `LibraryServiceImpl`, and those classes are not in the repository, so the program does not run yet.
+## Features
 
-## What is implemented
-
-Books
+Catalog
 
 - Add, list, search, update, and delete books
-- Each book has an ISBN, title, author, category, total copies, and available copies
-- Search matches ISBN, title, author, or category
+- A book has an ISBN, title, author, category, total copies, and available copies
+- Search matches title, author, ISBN, or category
 - A book with an active loan cannot be deleted
 
-Members
+Accounts
 
-- Register a user with username, full name, email, phone, and role (`ADMIN` or `USER`)
-- Update a profile, reset a password, block or unblock a user, and delete a user
+- Log in as an administrator or a member
+- Add, edit, block, unblock, and delete users
+- Roles are `ADMIN` and `USER`
+- Profile shows contact details, last login, and borrow counts
+- Change your own password
 - Passwords are stored as a PBKDF2-HMAC-SHA256 hash
-- Login and password change exist in `AuthService`
 
 Loans
 
 - Borrow a book for 14 days
 - A user can have at most 5 active loans
-- Blocked users cannot borrow
-- Return a book and restore the available copy count
-- An overdue loan is charged 0.50 per day in `Loan.calculateFine()`
+- A blocked user cannot borrow
+- Return a book by loan id
+- Loan history shows overdue days and a fine of 0.50 per day
 
-Storage
+Dashboard
 
-- Books, users, and loans are saved with Java serialization through `AbstractFileRepository`
-- `library-data.ser` is in the repository, but the current source does not open that file by itself
+- The admin menu shows user, book, and loan totals, including overdue loans and how much of the collection is out
 
-There is also a `DashboardStats` model for counts such as users, copies, active loans, and overdue loans. Nothing in the menu shows it yet.
+## Default login
 
-## Tech stack
-
-- Java
-- No Maven or Gradle build. The project is an IntelliJ IDEA module (`Library.iml`)
-- Data files on disk, not a database
-
+On the first start, if there are no users yet, the app creates an administrator:
 
 ## Requirements
 
-- JDK 17 or newer
-- IntelliJ IDEA, if you want to open the existing module
+- JDK 21 or newer. `src/Main.java` uses an instance `main` method
+- IntelliJ IDEA, to open the existing module
 
 ## Run
 
-There is no run command yet. Open the folder in IntelliJ IDEA and fix the missing menu layer before launching `Main`.
+1. Open the project folder in IntelliJ IDEA.
+2. Mark `src` as the sources root if it is not already.
+3. Run `src/Main.java`.
+4. Choose `1` to log in, or `0` to exit.
 
-The menu that the code is aiming for:
+The working directory should be the project folder. The app writes its data next to that folder.
 
-1. Add books
-2. List all books
+## Data
+
+Data is Java serialization, not a database. Files are created on first save:
+
+- `data/user.dat`
+- `data/books.dat`
+- `data/loans.dat`
+
+`library-data.ser` in the project root is not used by the current app.
+
+## Menus
+
+Start
+
+1. Login
+0. Exit
+
+Admin
+
+1. Add book
+2. List books
 3. Search books
-4. Update books
-5. Delete books
-6. Register member
-7. List members
-8. Borrow book
-9. Return book
-10. View loan records
-0. Save and exit
+4. Update book
+5. Delete book
+6. Add user
+7. List users
+8. Edit user
+9. Block user
+10. Unblock user
+11. Delete user
+12. User profile
+13. Borrow book
+14. Return book
+15. Loan records
+16. User loan history
+17. Dashboard
+18. Change password
+0. Log out
 
-## Still to do
+Member
 
-- Add the missing `LibraryService` so `Main` compiles
-- Connect the console menu to `BookService`, `UserService`, `LoanService`, and `AuthService`
-- Show dashboard stats
-- Add a real build file if the project should build outside IntelliJ
+1. List books
+2. Search books
+3. Borrow book
+4. Return book
+5. My profile
+6. My loan history
+7. Change password
+0. Log out
+
+## Project structure
+
 
 
