@@ -90,6 +90,9 @@ public class UserServiceImpl implements UserService  {
         if ("admin".equals(username)){
             throw new IllegalStateException("The default admin cannot be blocked");
         }
+
+        user.setBlocked(true);
+        userRepository.save(user);
     }
 
 
@@ -138,7 +141,7 @@ public class UserServiceImpl implements UserService  {
         int blockedUsers = (int) users.stream().filter(User::isBlocked).count();
         int adminUsers = (int) users.stream().filter(u -> u.getRole() == Role.ADMIN).count();
         int activeLoans = (int) loans.stream().filter(Loan::isActive).count();
-        int returnLoans = (int) loans.stream().filter(Loan::isOverdue).count();
+        int returnLoans = (int) loans.stream().filter(Loan::isReturned).count();
         int totalBookTitles = bookRepository.findAll().size();
         int overdueLoans = (int) loans.stream().filter(Loan::isOverdue).count();
 

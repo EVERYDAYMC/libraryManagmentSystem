@@ -15,6 +15,7 @@ import utils.InputUtil;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import java.util.Scanner;
 
 public class ConsoleApplication {
@@ -111,8 +112,14 @@ public class ConsoleApplication {
                     case 6 -> addUser();
                     case 7 -> listUser();
                     case 8 -> editUser();
-                    case 9 -> userService.blockUser(input.readRequired("Username: "));
-                    case 10 -> userService.unblockUser(input.readRequired("Username: "));
+                    case 9 -> {
+                        userService.blockUser(input.readRequired("Username: "));
+                        System.out.println("User is blocked");
+                    }
+                    case 10 -> {
+                        userService.unblockUser(input.readRequired("Username: "));
+                        System.out.println("User is unblock");
+                    }
                     case 11 -> deleteUser();
                     case 12 -> showUserProfile();
                     case 13 -> borrowBook(currentUser, true);
@@ -157,7 +164,7 @@ public class ConsoleApplication {
 
         System.out.println("USERS");
         System.out.println("Total users: " + stats.getTotalUsers());
-        System.out.println("Active loans: " + stats.getActiveUsers());
+        System.out.println("Active loans: " + stats.getActiveLoans());
         System.out.println("Blocked users: " + stats.getBlockedUsers());
         System.out.println("Adminastrators: " + stats.getAdminUsers());
 
@@ -169,7 +176,7 @@ public class ConsoleApplication {
 
         System.out.println("\nBOOKS");
         System.out.println("Book titles: " + stats.getTotalBookTitles());
-        System.out.println("Total copies: " + stats.getAvailableCopies());
+        System.out.println("Total copies: " + stats.getTotalCopies());
         System.out.println("Available copies " + stats.getAvailableCopies());
         System.out.println("Borrowed copies " + stats.getBorrowedCopies());
         System.out.printf("Collection usage: %.1f%%%n",
@@ -447,7 +454,7 @@ public class ConsoleApplication {
     }
 
     public void searchBooks() {
-        String q = input.readRequired("Search by title, author, ISBN or category: ");
+        String q = input.readRequired("Search by title, author, ISBN or category: ").toLowerCase();
 
         boolean found = false;
 

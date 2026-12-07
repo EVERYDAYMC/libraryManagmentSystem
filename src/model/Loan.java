@@ -35,6 +35,10 @@ public class Loan implements Serializable {
         return isActive() && LocalDate.now().isAfter(dueDate);
     }
 
+    public boolean isReturned() {
+        return returnDate != null;
+    }
+
     public void markReturned() {
         if (!isActive()) {
             throw new IllegalStateException("Loan is already returned");
