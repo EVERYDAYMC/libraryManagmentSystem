@@ -40,8 +40,8 @@ public class ConsoleApplication {
         ConsoleFormatter.header("Library Mangement System");
 
         while (true) {
-            System.out.println("\n 1. Login");
-            System.out.println("0. Exit");
+            System.out.println("\n\uD83D\uDEAA1. Login");
+            System.out.println("❌0. Exit");
 
             int choice = input.readInt("Choose: ", 0, 1);
 
@@ -80,23 +80,23 @@ public class ConsoleApplication {
     private void runAdminMenu(User currentUser) {
         while (true) {
             ConsoleFormatter.header("Admin menu");
-            System.out.println("1. Add book");
-            System.out.println("2. List books");
-            System.out.println("3. Search books");
-            System.out.println("4. Update book");
-            System.out.println("5. Delete book");
+            System.out.println("1. +Add book");
+            System.out.println("2.\uD83D\uDCCB List books");
+            System.out.println("3. \uD83D\uDD0DSearch books");
+            System.out.println("4. ✏\uFE0FUpdate book");
+            System.out.println("5. \uD83D\uDDD1\uFE0FDelete book");
             System.out.println("6. Add user");
             System.out.println("7. List user");
             System.out.println("8. Edit user");
-            System.out.println("9. Block user");
-            System.out.println("10. Unblock user");
+            System.out.println("9. \uD83D\uDD12Block user");
+            System.out.println("10.\uD83D\uDD13 Unblock user");
             System.out.println("11. Delete user");
             System.out.println("12. User profile");
             System.out.println("13. Borrow book");
             System.out.println("14. Return book");
             System.out.println("15. Loan Records");
             System.out.println("16. User Loan history");
-            System.out.println("17. Dashboard");
+            System.out.println("17.\uD83D\uDCCA Dashboard");
             System.out.println("18. Change password");
             System.out.println("0. Log out");
 
